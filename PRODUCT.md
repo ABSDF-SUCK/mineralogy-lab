@@ -42,8 +42,8 @@ Built specifically around Taiwanese university Earth Science mineralogy lab curr
   - Zero login or account requirement for students to use either lab tool or submit bug reports.
   - Pure static, zero-external-dependency HTML/CSS/JS architecture (no Node/build step required on the maintainer's Windows machine).
   - Preserve Taiwanese Earth Science classroom terminology ("抓積木", Klein & Dutrow Table 6.3, 19 bold classes, `#1–192` wooden block numbering, Goldschmidt $\varphi/\rho$ and `(hkl)`/`[uvw]` overbar conventions).
+- **Confirmed hosting:** Publicly hosted on GitHub Pages (`https://absdf-suck.github.io/mineralogy-lab/` from `ABSDF-SUCK/mineralogy-lab` via `.github/workflows/deploy-pages.yml`).
 - **Undecided facts:**
-  - Public hosting provider is not yet chosen (local build and deployment package `geoscience-mineralogy-lab-deploy.zip` + GitHub Pages workflow are prepared; final platform to be picked after local review).
   - Active cloud endpoints in `config.js` (`formspreeEndpoint`, `googleForm`, `webhookUrl`, `githubRepo`, `contactEmail`) are currently empty placeholders pending maintainer configuration.
 
 ## Brand Commitments
