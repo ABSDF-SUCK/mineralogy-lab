@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-geolab-module="crystal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抓積木實驗室｜礦物結晶學 32 點群 3D 預覽與辨識教學</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">❖</div>
+      <div>
+        <h1 class="brand-title">抓積木實驗室 · Crystal Block Lab</h1>
+        <p class="brand-sub">礦物結晶學 6 大晶系 × 32 點群（含常考 19 粗體）3D 互動預覽與對稱辨識教學</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="主功能切換">
+      <button class="nav-tab active" data-tab="lab">🧊 3D 積木預覽</button>
+      <button class="nav-tab" data-tab="guide">🧭 抓積木教學</button>
+      <button class="nav-tab" data-tab="quiz">🎯 實戰測驗</button>
+      <button class="nav-tab" data-tab="table">📋 32 點群總表 &amp; 編碼</button>
+    </nav>
+  </header>
+
+  <!-- ==================== TAB 1: 3D PREVIEW LAB ==================== -->
+  <section id="tab-lab" class="view-section active">
+    <div class="lab-grid">
+      <!-- Left: 6 Systems & 32 Point Groups Catalog -->
+      <aside class="panel">
+        <div class="catalog-controls">
+          <input id="catalog-search" class="search-input" type="text" placeholder="搜尋點群、礦物或編號 (37, 118)" />
+          <div class="pill-group">
+            <button class="pill-btn active" data-filter="all">全部 32 晶族</button>
+            <button class="pill-btn" data-filter="bold19">★ 常考 19 粗體</button>
+          </div>
+        </div>
+        <div id="catalog-list" class="catalog-list"></div>
+      </aside>
+
+      <!-- Center: 3D Interactive Stage -->
+      <main class="panel stage-panel">
+        <div class="stage-top-bar">
+          <div class="stage-title-wrap">
+            <div class="stage-class-row">
+              <span id="stage-hm" class="stage-hm hm-sym">4/m<span class="bar">3</span>2/m</span>
+              <span id="stage-name-zh" class="stage-class-name">六八面體晶族</span>
+              <span id="stage-sys-badge" class="tag-chip">等軸晶系 Isometric</span>
+              <span id="stage-bold-badge" class="badge-19">★ 絕大多數礦物 19 粗體</span>
+            </div>
+            <div id="stage-presets" class="pill-group" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="stage-canvas-wrap">
+          <canvas id="lab-canvas" class="stage-canvas"></canvas>
+
+          <div class="stage-floating-actions">
+            <button id="btn-reset-cam" class="icon-btn" title="重設標準結晶學視角">⟲ 標準視角</button>
+            <button id="btn-autospin" class="icon-btn" title="切換自動旋轉">↻ 自動旋轉</button>
+            <button id="btn-table-toggle" class="icon-btn" title="顯示虛擬桌面（把所選面平放）">🪵 虛擬桌面</button>
+            <button id="btn-gonio-toggle" class="icon-btn" title="點選兩個晶面量測面夾角">📐 測角儀</button>
+          </div>
+
+          <div id="lab-face-toast" class="face-toast"></div>
+        </div>
+
+        <div class="stage-bottom-bar">
+          <div class="toolbar-group" aria-label="材質模式">
+            <button class="toggle-chip wood-active" data-mat="wood">🪵 木頭積木</button>
+            <button class="toggle-chip" data-mat="mineral">💎 礦物晶體</button>
+            <button class="toggle-chip" data-mat="wireframe">🕸️ 線框透視</button>
+          </div>
+
+          <div class="toolbar-group" aria-label="對稱圖層">
+            <button id="tog-axes" class="toggle-chip active">對稱軸 A</button>
+            <button id="tog-mirrors" class="toggle-chip">鏡面 m</button>
+            <button id="tog-inv" class="toggle-chip active">對稱中心 i</button>
+            <button id="tog-cryst" class="toggle-chip">結晶軸 a,b,c</button>
+            <button id="tog-miller" class="toggle-chip">米勒指數</button>
+            <button id="tog-formcol" class="toggle-chip">單形分色</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right: Symmetry Inspector & Habit Controls -->
+      <aside class="panel inspector-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">對稱要素剖析 &amp; 抓積木筆記</h2>
+          <button id="btn-clear-focus" class="pill-btn">顯示全部</button>
+        </div>
+
+        <div class="inspector-scroll">
+          <div class="info-block">
+            <p class="info-label">Table 6.3 對稱要素（點擊按鈕播放 3D 動畫！）</p>
+            <div id="ins-sym-text" class="sym-summary-box hm-sym"></div>
+            <div id="ins-sym-buttons" class="sym-btn-grid"></div>
+          </div>
+
+          <div class="info-block">
+            <p class="info-label">抓這塊積木的實戰口訣</p>
+            <div id="ins-grab-tips" class="tip-card"></div>
+            <div style="margin-top:10px; font-size:0.82rem; color:var(--text-muted);">
+              <div><strong style="color:var(--text-main);">代表礦物：</strong><span id="ins-minerals"></span></div>
+              <div style="margin-top:4px;"><strong style="color:var(--text-main);">晶軸特徵：</strong><span id="ins-axes-desc"></span></div>
+              <div id="ins-note-codes" style="margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <div class="info-block">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <p class="info-label" style="margin:0;">單形發育比例微調（即時變形）</p>
+              <button id="btn-reset-forms" class="pill-btn">還原比例</button>
+            </div>
+            <div id="ins-form-sliders"></div>
+          </div>
+
+          <div class="info-block" style="font-size:0.78rem; color:var(--text-dim);">
+            <strong>圖例說明：</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+              <span><span class="dot-mini" style="background:#e63946;"></span> A₆ / Ā₆ 六次軸</span>
+              <span><span class="dot-mini" style="background:#2563eb;"></span> A₄ / Ā₄ 四次軸</span>
+              <span><span class="dot-mini" style="background:#059669;"></span> A₃ / Ā₃ 三次軸</span>
+              <span><span class="dot-mini" style="background:#d97706;"></span> A₂ 二次軸</span>
+              <span><span class="dot-mini" style="background:#06b6d4;"></span> m 鏡面</span>
+              <span><span class="dot-mini" style="background:#f43f5e;"></span> i 對稱中心</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: STEP-BY-STEP GUIDE ==================== -->
+  <section id="tab-guide" class="view-section">
+    <div class="guide-container">
+      <div class="hero-banner">
+        <div>
+          <h2 style="margin:0 0 6px; font-size:1.3rem;">🧭 抓積木 5 步驟標準 SOP（考場 30 秒鎖定點群）</h2>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            拿到一塊木頭結晶積木千萬別慌！照著「<strong>先抓高次軸定晶系 → 再抓對稱中心 i → 再數鏡面 m 與水平 A₂</strong>」的順序，就能從 32 點群層層縮小到唯一答案。
+          </p>
+        </div>
+        <button class="btn-primary" id="btn-jump-quiz">馬上進入實戰測驗 →</button>
+      </div>
+
+      <!-- 5-Step Flow -->
+      <div class="steps-flow">
+        <div class="flow-card">
+          <div class="flow-num">1</div>
+          <h3>先找「有沒有 4 支 A₃（或 Ā₃）」</h3>
+          <p>雙指捏住相對的頂點或三角形面中心轉 120°。只要找到<strong>超過 1 支</strong>（實際上必為 4 支斜對角）三次軸，立刻鎖定<strong>等軸晶系 (Isometric)</strong>！</p>
+          <ul>
+            <li>有 3A₄ + i → <strong class="hm-sym">4/m<span class="bar">3</span>2/m</strong></li>
+            <li>有 3Ā₄、無 i → <strong class="hm-sym"><span class="bar">4</span>3m</strong></li>
+            <li>只有 3A₂ + 3m + i → <strong class="hm-sym">2/m<span class="bar">3</span></strong></li>
+          </ul>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num">2</div>
+          <h3>找唯一主軸（A₆ / A₄ / A₃）</h3>
+          <p>若不是等軸，就把積木立起來找最高次旋轉軸（即 c 軸）：</p>
+          <ul>
+            <li>1 支 A₆ 或 Ā₆ → <strong>六方晶系</strong></li>
+            <li>1 支 A₄ 或 Ā₄ → <strong>正方晶系</strong></li>
+            <li>1 支 A₃ 或 Ā₃ → <strong>六方（三方亞系）</strong></li>
+          </ul>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num">3</div>
+          <h3>沒高次軸？數 A₂ 和 m 定低對稱晶系</h3>
+          <p>若完全沒有 3、4、6 次軸，接著找二次軸與鏡面：</p>
+          <ul>
+            <li>3A₂ 或 (1A₂ + 2m) → <strong>斜方 (Orthorhombic)</strong></li>
+            <li>只有 1A₂ 或 1m（或 1A₂ ⊥ 1m）→ <strong>單斜 (Monoclinic)</strong></li>
+            <li>零 A₂、零 m → <strong>三斜 (Triclinic)</strong></li>
+          </ul>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num">4</div>
+          <h3>平放桌面，秒殺「對稱中心 i」</h3>
+          <p>實戰最強神技：<strong>把任一個晶面平放在桌上</strong>！</p>
+          <ul>
+            <li>正上方有「完全平行、面積全等、但方向倒轉 180°」的面 → <strong>有 i！</strong></li>
+            <li>正上方是尖角、稜線、或不同形狀的面 → <strong>無 i！</strong></li>
+          </ul>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num">5</div>
+          <h3>數水平鏡面 m 與側邊 A₂ 鎖定晶族</h3>
+          <p>決定晶系與有無 i 後，最後確認：</p>
+          <ul>
+            <li>上下是否像照鏡子直接對齊（水平鏡面）？</li>
+            <li>直立主軸上有沒有鉛直鏡面切過去？</li>
+            <li>側邊有幾支水平 A₂？有沒有偏斜的小切面破壞鏡面？</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Trap Comparisons -->
+      <div class="duel-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:1.1rem;">⚔️ 4 大考場最常搞混陷阱（雙 3D 積木即時對照）</h2>
+            <p style="margin:2px 0 0; font-size:0.82rem; color:var(--text-muted);">直接拖曳旋轉左右兩塊積木，點擊下方動畫按鈕親眼看懂差別！</p>
+          </div>
+        </div>
+
+        <div class="duel-tabs" id="duel-tabs">
+          <button class="pill-btn active" data-duel="inv">① 有無對稱中心 i（平放桌面法）</button>
+          <button class="pill-btn" data-duel="a4">② A₄ vs Ā₄（鋯石 vs 黃銅礦）</button>
+          <button class="pill-btn" data-duel="a36">③ Ā₃ vs Ā₆（方解石 vs 藍錐礦）</button>
+          <button class="pill-btn" data-duel="iso">④ 等軸 4/m3̄2/m vs 2/m3̄（立方體 vs 黃鐵礦）</button>
+        </div>
+
+        <div class="duel-grid">
+          <div class="duel-box">
+            <div class="duel-box-head">
+              <strong id="duel-left-title"></strong>
+              <button id="duel-left-anim" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem;">▶ 示範對稱動畫</button>
+            </div>
+            <canvas id="duel-canvas-left" class="duel-canvas"></canvas>
+            <div id="duel-left-desc" class="duel-box-foot"></div>
+          </div>
+
+          <div class="duel-box">
+            <div class="duel-box-head">
+              <strong id="duel-right-title"></strong>
+              <button id="duel-right-anim" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem;">▶ 示範對稱動畫</button>
+            </div>
+            <canvas id="duel-canvas-right" class="duel-canvas"></canvas>
+            <div id="duel-right-desc" class="duel-box-foot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Guided Walkthrough -->
+      <div class="duel-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.1rem;">🎓 互動式帶抓精靈（一步步教你把眼前這塊積木抓出來）</h2>
+            <p style="margin:2px 0 0; font-size:0.82rem; color:var(--text-muted);">一邊旋轉左邊的積木，一邊回答右邊的關鍵提問，系統會即時在積木上提示對稱軸！</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="walk-select" class="search-input" style="width:auto;"></select>
+            <button id="walk-random" class="btn-primary">🎲 隨機換一塊帶抓</button>
+          </div>
+        </div>
+
+        <div class="walkthrough-grid">
+          <div style="position:relative;">
+            <canvas id="walk-canvas" class="walk-canvas"></canvas>
+            <div style="position:absolute; right:10px; top:10px; display:flex; gap:6px;">
+              <button id="walk-table-btn" class="icon-btn">🪵 平放桌面</button>
+              <button id="walk-wire-btn" class="icon-btn">🕸️ 透視切換</button>
+            </div>
+          </div>
+
+          <div class="walk-q-box" id="walk-q-box"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: QUIZ SIMULATOR ==================== -->
+  <section id="tab-quiz" class="view-section">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <div class="pill-group" id="quiz-mode-pills">
+        <button class="pill-btn active" data-qmode="system">初階：辨識 6 大晶系</button>
+        <button class="pill-btn" data-qmode="bold19">中階：常考 19 粗體點群</button>
+        <button class="pill-btn" data-qmode="all32">魔王：完整 32 點群</button>
+      </div>
+
+      <div class="quiz-stats-bar">
+        <span class="stat-pill">答對：<strong id="q-score" style="color:var(--accent-emerald);">0</strong> / <span id="q-total">0</span></span>
+        <span class="stat-pill">連勝：<strong id="q-streak" style="color:var(--wood-light);">0</strong> 🔥</span>
+        <button id="q-next-btn" class="btn-primary">🎲 抽下一塊積木</button>
+      </div>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">神秘木頭積木（自由拖曳旋轉、點擊晶面平放桌面或測角）</span>
+          <div style="display:flex; gap:6px;">
+            <button id="q-btn-table" class="icon-btn">🪵 平放所選面</button>
+            <button id="q-btn-gonio" class="icon-btn">📐 測角儀</button>
+            <button id="q-btn-wire" class="icon-btn">🕸️ 線框</button>
+          </div>
+        </div>
+        <div style="position:relative;">
+          <canvas id="quiz-canvas" class="quiz-canvas"></canvas>
+          <div id="quiz-face-toast" class="face-toast"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">你的辨識判斷</h2>
+          <button id="q-hint-btn" class="pill-btn">💡 提示 (<span id="q-hint-level">0</span>/3)</button>
+        </div>
+
+        <div class="panel-body">
+          <div id="q-hints-area"></div>
+
+          <p class="info-label" style="margin-top:8px;">步驟 1：選擇晶系 (Crystal System)</p>
+          <div id="q-sys-choices" class="choice-grid"></div>
+
+          <div id="q-pg-wrap" style="display:none; margin-top:14px;">
+            <p class="info-label">步驟 2：選擇該晶系的點群 / 晶族 (Point Group)</p>
+            <div id="q-pg-choices" class="choice-grid"></div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:8px;">
+            <button id="q-submit-btn" class="btn-primary" style="flex:1;">提交答案</button>
+            <button id="q-giveup-btn" class="btn-secondary">直接看解析</button>
+          </div>
+
+          <div id="q-feedback-area"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: TABLE 6.3 & CODE TIPS ==================== -->
+  <section id="tab-table" class="view-section">
+    <div class="tips-lookup-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:1.18rem;">🏷️ 俗投 Tips：標準木頭積木編碼速查表</h2>
+          <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">
+            對應實驗室常見木頭結晶模型編號（1～192 號）與課本 Table 6.3 手寫筆記編碼。實考貼紙常會遮住編號，建議搭配 3D 預覽把對稱特徵記熟！
+          </p>
+        </div>
+      </div>
+
+      <div class="lookup-bar">
+        <input id="code-lookup-input" class="lookup-input" type="number" min="1" max="195" placeholder="輸入積木編號 (例如 2, 37, 118)..." />
+        <button id="code-lookup-btn" class="btn-primary">查詢編號</button>
+        <div id="code-lookup-result" class="lookup-result" style="display:none;"></div>
+      </div>
+
+      <div id="code-sys-grid" class="code-chips-grid"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0; font-size:1.12rem;">📋 Table 6.3｜32 點群（晶族）與對稱要素完整總表</h2>
+        <p style="margin:2px 0 0; font-size:0.82rem; color:var(--text-muted);">絕大多數的自然界礦物屬於<strong>粗體標示的 19 個晶族</strong>。點擊右側「3D 預覽」可直接跳轉並檢視該晶族的動態模型。</p>
+      </div>
+      <div class="pill-group" id="table-filter-pills">
+        <button class="pill-btn active" data-tfilter="all">全部 32 點群</button>
+        <button class="pill-btn" data-tfilter="bold19">★ 僅看粗體 19 點群</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="t63-table">
+        <thead>
+          <tr>
+            <th>晶系 (Crystal System)</th>
+            <th>點群 / 晶族 (Crystal Class)</th>
+            <th>中文晶族名</th>
+            <th>對稱要素 (Symmetry Content)</th>
+            <th>筆記參考編碼</th>
+            <th>代表礦物</th>
+            <th>互動</th>
+          </tr>
+        </thead>
+        <tbody id="t63-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Scripts (ordered classic scripts so file:// works directly without CORS!) -->
+  <script src="js/math3d.js"></script>
+  <script src="js/crystallography.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/app.js"></script>
+  <script src="../../assets/diagnostic-bridge.js"></script>
+</body>
+</html>

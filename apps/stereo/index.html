@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-geolab-module="stereo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晶體赤平投影・互動式作圖教具</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <ellipse cx="14" cy="14" rx="5.5" ry="12" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+            <line x1="2" y1="14" x2="26" y2="14" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+            <circle cx="14" cy="14" r="2.3" fill="#2b8a3e" />
+            <circle cx="26" cy="14" r="2.3" fill="#3b5bdb" />
+            <circle cx="14" cy="26" r="2.3" fill="#c92a2a" />
+          </svg>
+          <h1 id="app-title">赤平投影作圖</h1>
+        </div>
+        <select id="lang-select" class="ctrl-select" aria-label="Language">
+          <option value="zh-TW">繁體中文</option>
+          <option value="en">English</option>
+        </select>
+        <div class="preset-wrap">
+          <select id="preset-select" class="ctrl-select" aria-label="Presets">
+            <option value="" disabled selected data-i18n="presets">教學範例</option>
+            <option value="default" data-i18n="presetDefault">基本晶軸 (100, 010, 001)</option>
+            <option value="classroom" data-i18n="presetClassroom">課堂範例：001 固定角小圓 (28° / 37° / 66°)</option>
+            <option value="cubic" data-i18n="presetCubic">立方晶系 ({100}, {110}, {111} 與晶帶)</option>
+            <option value="intersection" data-i18n="presetIntersection">兩小圓交會定點練習</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-undo" class="icon-btn" title="復原 (Ctrl+Z)" disabled>↩</button>
+        <button id="btn-redo" class="icon-btn" title="重做 (Ctrl+Y)" disabled>↪</button>
+        <button id="btn-export-png" class="ctrl-btn" data-i18n="exportPng">匯出圖檔</button>
+        <button id="btn-save-json" class="ctrl-btn" data-i18n="saveJson">儲存專案</button>
+        <button id="btn-load-json" class="ctrl-btn" data-i18n="loadJson">載入專案</button>
+        <input id="file-load-json" type="file" accept=".json,application/json" hidden />
+        <button id="btn-clear" class="ctrl-btn danger-outline" data-i18n="clear">清空</button>
+        <div class="view-switcher">
+          <span class="muted-label" data-i18n="viewLabel">視圖</span>
+          <select id="view-select" class="ctrl-select">
+            <option value="both" data-i18n="viewBoth">2D + 3D</option>
+            <option value="2d" data-i18n="view2d">僅 2D</option>
+            <option value="3d" data-i18n="view3d">僅 3D</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mode Toolbar -->
+    <nav class="toolbar" id="tool-bar" role="toolbar" aria-label="Drawing Tools">
+      <button class="tool-btn active" data-tool="point" data-i18n="toolPoint">標點</button>
+      <button class="tool-btn" data-tool="greatCircle" data-i18n="toolGreatCircle">大圓</button>
+      <button class="tool-btn" data-tool="smallCircle" data-i18n="toolSmallCircle">小圓</button>
+      <button class="tool-btn" data-tool="angle" data-i18n="toolAngle">量角</button>
+      <button class="tool-btn" data-tool="zoneAxis" data-i18n="toolZoneAxis">晶帶軸</button>
+      <button class="tool-btn" data-tool="face" data-i18n="toolFace">Face</button>
+      <button class="tool-btn" data-tool="antipole" data-i18n="toolAntipole">Antipole</button>
+      <button class="tool-btn" data-tool="select" data-i18n="toolSelect">選取</button>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <main class="workspace view-both" id="workspace">
+      <!-- 2D Wulff Net + Tracing Paper Stage -->
+      <section class="card stage-2d" id="panel-2d">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <h2 data-i18n="tracingPaper">描圖紙</h2>
+            <span class="coord-badge" id="cursor-readout">φ 0.0° · ρ 0.0°</span>
+          </div>
+          <div class="panel-header-right">
+            <label class="mini-check">
+              <input type="checkbox" id="chk-miller-labels" checked />
+              <span data-i18n="showMillerLabels">顯示 (hkl)</span>
+            </label>
+            <label class="mini-check">
+              <input type="checkbox" id="chk-lower-hemi" checked />
+              <span data-i18n="showLowerHemisphere">下半球弧</span>
+            </label>
+            <label class="mini-check">
+              <input type="checkbox" id="chk-snap-inter" checked />
+              <span data-i18n="snapIntersection">交點吸附</span>
+            </label>
+            <button id="btn-reset-paper" class="ctrl-btn small" data-i18n="resetPaper">描圖紙歸位</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas-2d"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <div class="rotation-row">
+            <span class="rot-label" data-i18n="paperRotation">描圖紙旋轉</span>
+            <input id="slider-paper-angle" type="range" min="-180" max="180" step="0.5" value="0" />
+            <span id="paper-angle-val" class="mono-val">0.0°</span>
+          </div>
+          <div class="stage-footer-bottom">
+            <span class="hint-text" data-i18n="rightDragHint">右鍵拖曳描圖紙旋轉・滾輪縮放・中鍵或 Shift+拖曳平移</span>
+            <div class="step-controls" id="step-controls">
+              <button id="btn-confirm-phi" class="ctrl-btn small" data-i18n="confirmPhi">確認 φ</button>
+              <button id="btn-align-phi" class="ctrl-btn small" data-i18n="alignPhiAxis">將 φ 對齊水平軸</button>
+              <button id="btn-confirm-rho" class="ctrl-btn small primary" data-i18n="confirmRho">確認 ρ</button>
+              <button id="btn-reselect-phi" class="ctrl-btn small" data-i18n="reselectPhi">重選 φ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D Projection Sphere Stage -->
+      <section class="card stage-3d" id="panel-3d">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <h2 data-i18n="sphere3dTitle">3D 投影球體</h2>
+          </div>
+          <div class="panel-header-right">
+            <label class="mini-check">
+              <input type="checkbox" id="chk-rays-3d" checked />
+              <span data-i18n="showRays">投影射線</span>
+            </label>
+            <div class="view-pills">
+              <button class="pill-btn" data-3dview="iso" data-i18n="viewIso">等角</button>
+              <button class="pill-btn" data-3dview="top" data-i18n="viewTop">俯視 +c</button>
+              <button class="pill-btn" data-3dview="front" data-i18n="viewFront">正視 +a</button>
+              <button class="pill-btn" data-3dview="side" data-i18n="viewSide">側視 +b</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas-3d"></canvas>
+        </div>
+
+        <div class="stage-footer compact">
+          <span class="hint-text" data-i18n="drag3dHint">左鍵拖曳旋轉 3D 球體・滾輪縮放</span>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Tool Panel + Object List -->
+      <aside class="sidebar">
+        <section class="card tool-panel" id="tool-panel">
+          <!-- Populated dynamically based on active tool -->
+        </section>
+
+        <section class="card objects-panel">
+          <div class="objects-header">
+            <h3 data-i18n="objectsHeader">圖上物件</h3>
+            <span class="count-pill" id="objects-count">0</span>
+          </div>
+          <div class="objects-list" id="objects-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Scripts (classic order so file:// double-click works without CORS issues) -->
+  <script src="js/i18n.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/wulff2d.js"></script>
+  <script src="js/sphere3d.js"></script>
+  <script src="js/app.js"></script>
+  <script src="../../assets/diagnostic-bridge.js"></script>
+</body>
+</html>

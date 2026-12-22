@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="地球科學系免費開放礦物學互動教學平台：整合 32 點群 3D 抓積木實驗室與 2D/3D 赤平投影作圖教具，附內建即時診斷報錯系統。" />
+  <title>地科礦物學互動實驗室｜抓積木 32 點群 × 赤平投影作圖</title>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body>
+  <!-- Shared Author-Crafted SVG Icon Sprite (consistent 1.75px stroke) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ico-home" viewBox="0 0 24 24">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5.5 9.5V20h13V9.5" />
+        <path d="M9.5 20v-5.5h5V20" />
+      </symbol>
+      <symbol id="ico-crystal" viewBox="0 0 24 24">
+        <polygon points="12 2.5 20.5 7.5 20.5 16.5 12 21.5 3.5 16.5 3.5 7.5" />
+        <polyline points="3.5 7.5 12 12.5 20.5 7.5" />
+        <line x1="12" y1="12.5" x2="12" y2="21.5" />
+      </symbol>
+      <symbol id="ico-stereo" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+        <line x1="2.5" y1="12" x2="21.5" y2="12" />
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="ico-bug" viewBox="0 0 24 24">
+        <path d="M9 9.5V7a3 3 0 0 1 6 0v2.5" />
+        <rect x="7" y="9.5" width="10" height="10" rx="5" />
+        <line x1="12" y1="9.5" x2="12" y2="19.5" />
+        <path d="M7 12.5H4m16 0h-3M7.5 16.5l-3 1.5m12-1.5l3 1.5M7.5 9.5l-2.5-2m11.5 2l2.5-2" />
+      </symbol>
+      <symbol id="ico-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <line x1="12" y1="10.5" x2="12" y2="16.5" />
+        <circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <line x1="5" y1="12" x2="19" y2="12" />
+        <polyline points="13 6 19 12 13 18" />
+      </symbol>
+      <symbol id="ico-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3" />
+      </symbol>
+      <symbol id="ico-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="ico-table" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+        <line x1="3.5" y1="9.5" x2="20.5" y2="9.5" />
+        <line x1="9.5" y1="9.5" x2="9.5" y2="19.5" />
+        <line x1="3.5" y1="14.5" x2="20.5" y2="14.5" />
+      </symbol>
+      <symbol id="ico-circles" viewBox="0 0 24 24">
+        <circle cx="9.5" cy="12" r="6" />
+        <circle cx="14.5" cy="12" r="6" />
+      </symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </symbol>
+      <symbol id="ico-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="ico-history" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <polyline points="3 3.5 3 8 7.5 8" />
+        <polyline points="12 7.5 12 12 15 14" />
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 0 0-14.5-4.5L3 9" />
+        <polyline points="3 4.5 3 9 7.5 9" />
+        <path d="M4 13a8 8 0 0 0 14.5 4.5L21 15" />
+        <polyline points="21 19.5 21 15 16.5 15" />
+      </symbol>
+      <symbol id="ico-download" viewBox="0 0 24 24">
+        <path d="M12 4v11" />
+        <polyline points="7.5 10.5 12 15 16.5 10.5" />
+        <path d="M4 19.5h16" />
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="ico-mail" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <polyline points="4 6.5 12 13 20 6.5" />
+      </symbol>
+      <symbol id="ico-send" viewBox="0 0 24 24">
+        <line x1="21" y1="3" x2="10.5" y2="13.5" />
+        <polygon points="21 3 14.5 21 10.5 13.5 3 9.5" />
+      </symbol>
+      <symbol id="ico-code" viewBox="0 0 24 24">
+        <polyline points="8.5 7 3.5 12 8.5 17" />
+        <polyline points="15.5 7 20.5 12 15.5 17" />
+        <line x1="13.5" y1="5" x2="10.5" y2="19" />
+      </symbol>
+      <symbol id="ico-git" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="2.5" />
+        <circle cx="18" cy="18" r="2.5" />
+        <circle cx="18" cy="6" r="2.5" />
+        <path d="M6 8.5V16a2 2 0 0 0 2 2h7.5" />
+        <line x1="18" y1="8.5" x2="18" y2="15.5" />
+      </symbol>
+      <symbol id="ico-alert" viewBox="0 0 24 24">
+        <path d="M12 3.5L21 19.5H3Z" />
+        <line x1="12" y1="9.5" x2="12" y2="14" />
+        <circle cx="12" cy="16.8" r="0.85" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <polyline points="8 12.2 10.8 15 16.5 9.2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="portal-shell">
+    <!-- ==================== UNIFIED TOP NAV BAR ==================== -->
+    <header class="portal-nav" role="banner">
+      <div class="portal-nav-left">
+        <button id="brand-home-btn" class="portal-brand" type="button" title="回到首頁總覽">
+          <span class="portal-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.6" opacity="0.55" />
+              <ellipse cx="16" cy="16" rx="6.5" ry="13.5" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+              <polygon points="16,4.5 25.5,11.5 22,24 10,24 6.5,11.5" stroke="#f5c469" stroke-width="1.8" fill="rgba(234,179,102,0.16)" />
+              <line x1="16" y1="4.5" x2="16" y2="24" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2" />
+              <circle cx="16" cy="15.5" r="2.2" fill="#f5c469" />
+            </svg>
+          </span>
+          <span class="portal-brand-text">
+            <strong id="portal-site-name">地科礦物學互動實驗室</strong>
+            <small id="portal-site-sub">Earth Science Mineralogy Lab</small>
+          </span>
+        </button>
+      </div>
+
+      <nav class="portal-switcher" aria-label="主要實驗模組切換">
+        <button class="portal-tab active" data-view="home" type="button" aria-current="page">
+          <svg class="ico" aria-hidden="true"><use href="#ico-home" /></svg>
+          <span class="tab-label">首頁總覽</span>
+        </button>
+        <button class="portal-tab" data-view="crystal" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#ico-crystal" /></svg>
+          <span class="tab-label">抓積木實驗室</span>
+          <span class="tab-pill">32 點群</span>
+        </button>
+        <button class="portal-tab" data-view="stereo" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#ico-stereo" /></svg>
+          <span class="tab-label">赤平投影作圖</span>
+          <span class="tab-pill">2D+3D</span>
+        </button>
+      </nav>
+
+      <div class="portal-nav-right">
+        <button id="btn-open-bug-modal" class="portal-action-btn bug-btn" type="button" aria-haspopup="dialog" title="回報程式錯誤、晶形問題或功能建議">
+          <svg class="ico" aria-hidden="true"><use href="#ico-bug" /></svg>
+          <span class="btn-text">回報問題</span>
+          <span id="error-count-badge" class="error-badge hidden" aria-label="偵測到的程式錯誤數">0</span>
+        </button>
+        <button id="btn-open-help-modal" class="portal-action-btn ghost-btn" type="button" aria-haspopup="dialog" title="平台介紹、快捷鍵與公開部署說明">
+          <svg class="ico" aria-hidden="true"><use href="#ico-info" /></svg>
+          <span class="btn-text">說明</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT STAGE ==================== -->
+    <main class="portal-stage">
+      <!-- VIEW 1: LANDING / HOME HUB -->
+      <section id="view-home" class="portal-view active" aria-label="首頁總覽">
+        <div class="home-container">
+          <!-- Hero -->
+          <div class="hero-card">
+            <div class="hero-meta-row">
+              <span class="hero-badge">免費公開・地球科學系礦物學互動教學平台</span>
+              <span class="hero-ver" id="hero-version">v1.0.0</span>
+            </div>
+            <h1 class="hero-title">
+              從 <span class="hl-gold">32 點群抓積木</span> 到 <span class="hl-cyan">吳爾夫網赤平投影</span>
+            </h1>
+            <p class="hero-desc">
+              專為地科系礦物學與結晶學實習打造的純前端互動實驗室。無需安裝軟體、跨電腦與平板開啟即用，自由切換「3D 木頭積木對稱辨識」與「2D/3D 同步赤平投影作圖」，工作進度切換分頁時自動保留。
+            </p>
+            <div class="hero-cta-row">
+              <button class="cta-btn primary-gold" data-launch="crystal" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#ico-crystal" /></svg>
+                <span>開啟抓積木實驗室</span>
+                <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+              </button>
+              <button class="cta-btn primary-cyan" data-launch="stereo" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#ico-stereo" /></svg>
+                <span>開啟赤平投影作圖</span>
+                <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+              </button>
+              <button class="cta-btn outline" id="home-open-bug-btn" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#ico-bug" /></svg>
+                <span>發現問題？點此回報</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Two Main Module Cards -->
+          <div class="modules-grid">
+            <!-- Module 1: Crystal Block Lab -->
+            <article class="module-card card-crystal">
+              <div class="module-card-top">
+                <div class="module-icon-box gold" aria-hidden="true">
+                  <svg class="ico ico-lg"><use href="#ico-crystal" /></svg>
+                </div>
+                <div class="module-title-block">
+                  <h2>抓積木實驗室 · Crystal Block Lab</h2>
+                  <p class="module-subtitle">結晶對稱與 32 點群 3D 預覽訓練</p>
+                </div>
+              </div>
+              <p class="module-desc">
+                收錄課本 Table 6.3 完整 <strong>6 大晶系 × 32 個點群（49 種經典礦物晶形）</strong> 與常考 19 粗體標記。模擬地科系實驗室木頭積木，支援 3D 對稱軸／鏡面／對稱中心動畫、平放桌面驗倒反、面角測角儀、辨識測驗與 #1–192 積木編號速查。
+              </p>
+              <ul class="feature-tags">
+                <li>木頭 / 礦物 / 線框 3 材質</li>
+                <li>對稱旋轉與倒反動畫</li>
+                <li>平放桌面驗對稱中心 i</li>
+                <li>實戰考場測驗模式</li>
+                <li>積木編號 #1–192 速查</li>
+              </ul>
+              <div class="module-actions">
+                <button class="launch-main-btn gold" data-launch="crystal" data-subtab="lab" type="button">
+                  <span>進入 3D 積木預覽</span>
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+                </button>
+                <div class="quick-links">
+                  <button class="quick-chip" data-launch="crystal" data-subtab="guide" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-compass" /></svg>
+                    <span>抓積木教學</span>
+                  </button>
+                  <button class="quick-chip" data-launch="crystal" data-subtab="quiz" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-target" /></svg>
+                    <span>實戰測驗</span>
+                  </button>
+                  <button class="quick-chip" data-launch="crystal" data-subtab="table" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-table" /></svg>
+                    <span>32 點群總表</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 2: Stereographic Projection -->
+            <article class="module-card card-stereo">
+              <div class="module-card-top">
+                <div class="module-icon-box cyan" aria-hidden="true">
+                  <svg class="ico ico-lg"><use href="#ico-stereo" /></svg>
+                </div>
+                <div class="module-title-block">
+                  <h2>礦物學赤平投影作圖 · Stereonet</h2>
+                  <p class="module-subtitle">2D 吳爾夫網與 3D 投影球體即時連動</p>
+                </div>
+              </div>
+              <p class="module-desc">
+                採用標準結晶學 Goldschmidt 座標慣例的 <strong>2D 吳爾夫網＋可旋轉描圖紙</strong>，即時連動 <strong>3D 投影球體與南／北極射線</strong>。完整支援標點、大圓、固定角小圓交會吸附、量角、晶帶軸、Face 晶面、Antipole 與每點 <code>(hkl)</code> 密勒指數快速標示。
+              </p>
+              <ul class="feature-tags">
+                <li>右鍵拖曳旋轉描圖紙</li>
+                <li>2D + 3D 球體即時同步</li>
+                <li>每點 (hkl) 標示與一鍵編輯</li>
+                <li>雙小圓交點自動吸附</li>
+                <li>匯出 PNG 與 JSON 專案</li>
+              </ul>
+              <div class="module-actions">
+                <button class="launch-main-btn cyan" data-launch="stereo" type="button">
+                  <span>進入赤平投影作圖</span>
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+                </button>
+                <div class="quick-links">
+                  <button class="quick-chip" data-launch="stereo" data-preset="classroom" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-stereo" /></svg>
+                    <span>課堂 28°/37°/66°</span>
+                  </button>
+                  <button class="quick-chip" data-launch="stereo" data-preset="cubic" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-crystal" /></svg>
+                    <span>立方晶系 {111}</span>
+                  </button>
+                  <button class="quick-chip" data-launch="stereo" data-preset="intersection" type="button">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-circles" /></svg>
+                    <span>兩小圓交會練習</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Learning Workflow Strip -->
+          <section class="workflow-section" aria-label="推薦實習流程">
+            <h3 class="section-heading">地科系礦物學實習・雙工具搭配學習路徑</h3>
+            <ol class="workflow-grid">
+              <li class="workflow-step">
+                <div class="workflow-head">
+                  <span class="step-index" aria-hidden="true">1</span>
+                  <h4>抓對稱要素、定晶系與點群</h4>
+                </div>
+                <p>在「抓積木實驗室」切換木頭積木模式，利用平放桌面檢驗 <em>i</em>、點擊對稱軸動畫確認 <em>A₂ / A₃ / A₄ / A₆</em> 與鏡面 <em>m</em>。</p>
+              </li>
+              <li class="workflow-step">
+                <div class="workflow-head">
+                  <span class="step-index" aria-hidden="true">2</span>
+                  <h4>標記晶面極點與 <code>(hkl)</code> 投影</h4>
+                </div>
+                <p>切到「赤平投影作圖」，依 <em>(φ, ρ)</em> 或密勒指數描繪極點，旋轉描圖紙並對照右側 3D 投影球體理解上下半球投影關係。</p>
+              </li>
+              <li class="workflow-step">
+                <div class="workflow-head">
+                  <span class="step-index" aria-hidden="true">3</span>
+                  <h4>檢核面夾角、晶帶與交會定點</h4>
+                </div>
+                <p>用抓積木的「測角儀」對照赤平投影的「量角 / 大圓 / 小圓交點」，確認面角守恆與晶帶軸 <code>[uvw]</code>，並匯出圖檔交報告。</p>
+              </li>
+            </ol>
+          </section>
+
+          <!-- Feedback & Open Collaboration Banner -->
+          <footer class="community-banner">
+            <div class="community-text">
+              <h3>協助讓這套地科教具變得更好</h3>
+              <p>
+                如果你在使用過程遇到程式異常、3D 晶形或對稱要素有疑義、赤平投影角度異常、積木編號與系上教材不符，或有任何想新增的礦物範例，歡迎點擊右側按鈕回報——系統會自動附帶當下的操作狀態與錯誤日誌，讓維護者能快速修正。
+              </p>
+            </div>
+            <div class="community-actions">
+              <button class="cta-btn bug-solid" id="footer-open-bug-btn" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#ico-bug" /></svg>
+                <span>開啟報錯與回饋工具</span>
+              </button>
+              <span class="community-status" id="home-channel-status">支援多軌回報・離線亦可匯出診斷單</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CRYSTAL BLOCK LAB IFRAME -->
+      <section id="view-crystal" class="portal-view frame-view" aria-label="抓積木實驗室">
+        <div class="frame-loader dark-skel" id="loader-crystal" aria-live="polite">
+          <div class="skel-bar"></div>
+          <div class="skel-grid">
+            <div class="skel-col"></div>
+            <div class="skel-main">
+              <span class="skel-caption">正在載入抓積木實驗室（32 點群 3D 引擎）…</span>
+            </div>
+            <div class="skel-col"></div>
+          </div>
+        </div>
+        <iframe
+          id="frame-crystal"
+          class="module-iframe"
+          title="抓積木實驗室 · Crystal Block Lab"
+          data-src="apps/crystal/index.html?embedded=1"
+          loading="lazy"
+        ></iframe>
+      </section>
+
+      <!-- VIEW 3: STEREOGRAPHIC PROJECTION IFRAME -->
+      <section id="view-stereo" class="portal-view frame-view" aria-label="礦物學赤平投影作圖">
+        <div class="frame-loader light-skel" id="loader-stereo" aria-live="polite">
+          <div class="skel-bar"></div>
+          <div class="skel-grid stereo-skel">
+            <div class="skel-main">
+              <span class="skel-caption">正在載入礦物學赤平投影作圖（2D 吳爾夫網 + 3D 球體）…</span>
+            </div>
+            <div class="skel-col"></div>
+          </div>
+        </div>
+        <iframe
+          id="frame-stereo"
+          class="module-iframe"
+          title="礦物學赤平投影作圖 · Stereographic Projection"
+          data-src="apps/stereo/index.html?embedded=1"
+          loading="lazy"
+        ></iframe>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== PROACTIVE ERROR TOAST ==================== -->
+  <div id="error-toast" class="error-toast hidden" role="alert">
+    <div class="error-toast-icon" aria-hidden="true">
+      <svg class="ico"><use href="#ico-alert" /></svg>
+    </div>
+    <div class="error-toast-body">
+      <strong>偵測到程式異常</strong>
+      <p id="error-toast-msg">剛剛的操作發生了非預期錯誤，你可以一鍵回報協助修復。</p>
+    </div>
+    <div class="error-toast-actions">
+      <button id="error-toast-report" class="toast-btn primary" type="button">一鍵報錯</button>
+      <button id="error-toast-close" class="toast-btn icon-only" type="button" aria-label="關閉提示">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-close" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== GENERAL STATUS TOAST ==================== -->
+  <div id="portal-toast" class="portal-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== BUG REPORT MODAL ==================== -->
+  <div id="bug-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bug-modal-title">
+    <div class="modal-dialog bug-dialog">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-title-icon bug" aria-hidden="true">
+            <svg class="ico"><use href="#ico-bug" /></svg>
+          </span>
+          <div>
+            <h2 id="bug-modal-title">問題回報與錯誤診斷工具</h2>
+            <p class="modal-sub">地科礦物學互動實驗室・自動擷取當前模組狀態與錯誤日誌</p>
+          </div>
+        </div>
+        <button id="btn-close-bug-modal" class="modal-close-btn" type="button" aria-label="關閉回報視窗">
+          <svg class="ico" aria-hidden="true"><use href="#ico-close" /></svg>
+        </button>
+      </div>
+
+      <!-- Modal Sub-Tabs -->
+      <div class="modal-tabs" role="tablist" aria-label="報錯工具分頁">
+        <button class="modal-tab active" data-bugtab="form" type="button" role="tab" aria-selected="true" aria-controls="bug-tab-form">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-edit" /></svg>
+          <span>填寫回報單</span>
+        </button>
+        <button class="modal-tab" data-bugtab="history" type="button" role="tab" aria-selected="false" aria-controls="bug-tab-history">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-history" /></svg>
+          <span>本機回報紀錄</span>
+          <span id="history-count-pill" class="mini-pill">0</span>
+        </button>
+      </div>
+
+      <!-- TAB A: REPORT FORM -->
+      <div id="bug-tab-form" class="modal-body" role="tabpanel">
+        <!-- Channel Status Banner -->
+        <div id="channel-banner" class="channel-banner"></div>
+
+        <form id="bug-report-form" novalidate>
+          <div class="bug-form-grid">
+            <label class="bug-field">
+              <span>所在工具模組</span>
+              <select id="bug-module" name="module">
+                <option value="抓積木實驗室 (Crystal Block Lab)">抓積木實驗室 (32 點群)</option>
+                <option value="赤平投影作圖 (Stereographic Projection)">赤平投影作圖 (2D+3D)</option>
+                <option value="入口首頁與平台切換">入口首頁與平台切換</option>
+                <option value="其他／整體建議">其他／整體建議</option>
+              </select>
+            </label>
+
+            <label class="bug-field">
+              <span>問題類型</span>
+              <select id="bug-category" name="category">
+                <option value="功能異常 / 程式錯誤">功能異常 / 程式錯誤</option>
+                <option value="礦物晶形或結晶學數學有誤">礦物晶形或結晶學數學有誤</option>
+                <option value="赤平投影計算或角度誤差">赤平投影計算或角度誤差</option>
+                <option value="介面跑版 / 手機平板顯示異常">介面跑版 / 手機平板顯示異常</option>
+                <option value="新功能或教材範例建議">新功能或教材範例建議</option>
+              </select>
+            </label>
+
+            <label class="bug-field">
+              <span>影響程度</span>
+              <select id="bug-severity" name="severity">
+                <option value="高（無法正常操作或當機）">高（無法正常操作或當機）</option>
+                <option value="中（結果有誤或顯示異常）" selected>中（結果有誤或顯示異常）</option>
+                <option value="低（小瑕疵或體驗建議）">低（小瑕疵或體驗建議）</option>
+              </select>
+            </label>
+
+            <label class="bug-field">
+              <span>聯絡方式／系級（選填）</span>
+              <input id="bug-contact" name="contact" type="text" placeholder="例：地科二 林同學 / email" />
+            </label>
+          </div>
+
+          <label class="bug-field full-field">
+            <span>問題摘要 <em class="req" aria-hidden="true">*</em></span>
+            <input id="bug-title" name="title" type="text" required aria-describedby="bug-title-error" placeholder="一句話描述問題，例如：方解石 -32/m 切鏡面時畫面閃爍、或 (111) 交點吸附偏差" />
+            <span id="bug-title-error" class="field-error hidden" role="alert"></span>
+          </label>
+
+          <label class="bug-field full-field">
+            <span>詳細說明與重現步驟 <em class="req" aria-hidden="true">*</em></span>
+            <textarea id="bug-desc" name="description" rows="4" required aria-describedby="bug-desc-error" placeholder="請簡述：&#10;1. 你剛剛點了哪個點群／工具／按鈕？&#10;2. 預期應該發生什麼事？&#10;3. 實際發生了什麼狀況？"></textarea>
+            <span id="bug-desc-error" class="field-error hidden" role="alert"></span>
+          </label>
+
+          <!-- Auto-Diagnostics Panel -->
+          <div class="diag-box">
+            <div class="diag-header">
+              <div class="diag-toggles">
+                <label class="diag-check">
+                  <input type="checkbox" id="bug-include-diag" checked />
+                  <span>自動附加環境與目前操作狀態（點群／物件／錯誤日誌）</span>
+                </label>
+                <label class="diag-check" id="diag-shot-toggle-wrap">
+                  <input type="checkbox" id="bug-include-shot" checked />
+                  <span>擷取目前畫布截圖預覽</span>
+                </label>
+              </div>
+              <button type="button" id="btn-refresh-diag" class="mini-action-btn" title="重新抓取目前畫面狀態與截圖">
+                <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-refresh" /></svg>
+                <span>重新擷取</span>
+              </button>
+            </div>
+
+            <div id="diag-pills" class="diag-pills"></div>
+
+            <div id="diag-screenshot-wrap" class="diag-screenshot-wrap hidden">
+              <div id="diag-screenshot-slot" class="diag-shot-slot"></div>
+              <div class="diag-shot-meta">
+                <span>已自動擷取目前 2D/3D 畫布狀態，可一併下載附在回報中</span>
+                <button type="button" id="btn-download-shot" class="mini-action-btn">
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-download" /></svg>
+                  <span>下載截圖 PNG</span>
+                </button>
+              </div>
+            </div>
+
+            <details class="diag-details">
+              <summary>檢視將附加的診斷資訊明細（不含任何個人隱私資料）</summary>
+              <pre id="diag-preview-pre" class="diag-pre"></pre>
+            </details>
+          </div>
+
+          <!-- Submission Success Banner (hidden until submitted) -->
+          <div id="bug-submit-result" class="submit-result hidden" role="status" aria-live="polite"></div>
+
+          <!-- Multi-Channel Submit Footer -->
+          <div class="bug-actions-bar">
+            <button id="btn-submit-cloud" type="submit" class="submit-btn primary hidden">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-send" /></svg>
+              <span>直接免登入送出回報</span>
+            </button>
+            <button id="btn-submit-github" type="button" class="submit-btn github hidden">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-git" /></svg>
+              <span>開啟 GitHub Issue</span>
+            </button>
+            <button id="btn-submit-copy" type="button" class="submit-btn secondary">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-copy" /></svg>
+              <span>複製完整回報單</span>
+            </button>
+            <button id="btn-submit-email" type="button" class="submit-btn ghost">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-mail" /></svg>
+              <span>用 Email 寄出</span>
+            </button>
+            <button id="btn-submit-json" type="button" class="submit-btn ghost">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-code" /></svg>
+              <span>下載診斷 JSON</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB B: LOCAL REPORT HISTORY -->
+      <div id="bug-tab-history" class="modal-body hidden" role="tabpanel">
+        <div class="history-top-bar">
+          <p class="muted-note">儲存在你的瀏覽器本機（<code>localStorage</code>），方便隨時複製或補寄給助教／維護者。</p>
+          <button id="btn-clear-history" class="mini-action-btn danger" type="button">清空紀錄</button>
+        </div>
+        <div id="bug-history-list" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELP / ABOUT MODAL ==================== -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-dialog help-dialog">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-title-icon info" aria-hidden="true">
+            <svg class="ico"><use href="#ico-info" /></svg>
+          </span>
+          <div>
+            <h2 id="help-modal-title">關於地科礦物學互動實驗室</h2>
+            <p class="modal-sub">免費公開・零外部相依・專為地球科學系教學設計</p>
+          </div>
+        </div>
+        <button id="btn-close-help-modal" class="modal-close-btn" type="button" aria-label="關閉說明視窗">
+          <svg class="ico" aria-hidden="true"><use href="#ico-close" /></svg>
+        </button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-section">
+          <h3>平台特色</h3>
+          <ul>
+            <li><strong>雙模組無縫整合：</strong>上方導覽列一鍵切換「抓積木實驗室」與「赤平投影作圖」，切頁時兩邊的 3D 模型與吳爾夫網作圖狀態都會完整保留。</li>
+            <li><strong>支援直達網址（深連結）：</strong>可直接分享 <code>#crystal</code>、<code>#crystal/quiz</code>、<code>#stereo</code>、<code>#stereo/cubic</code> 給同學或貼在課程投影片。</li>
+            <li><strong>即時自動診斷報錯：</strong>右上角「回報問題」隨時可回報晶形、數學或介面問題，系統會自動抓取當前點群／作圖狀態與瀏覽器錯誤日誌。</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>實用操作提示</h3>
+          <ul>
+            <li><strong>抓積木實驗室：</strong>滑鼠左鍵拖曳旋轉 3D 積木、滾輪縮放、點擊晶面可配合「虛擬桌面」平放驗證對稱中心 <em>i</em> 或「測角儀」量面角。</li>
+            <li><strong>赤平投影作圖：</strong>右鍵拖曳旋轉描圖紙、滾輪縮放、Shift+拖曳平移、<code>Ctrl+Z</code> / <code>Ctrl+Y</code> 復原重做，點物件卡片上的 <code>(hkl)</code> 標籤即可快速編輯密勒指數。</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>免費公開發佈與報錯管道設定</h3>
+          <p>本網站為純靜態 HTML/CSS/JS，免付費伺服器即可發佈至 <strong>GitHub Pages</strong>、<strong>Cloudflare Pages</strong> 或 <strong>Netlify Drop</strong>。</p>
+          <p>維護者只需編輯專案根目錄的 <code>config.js</code> 填入 Formspree、Google 表單、Webhook、GitHub Repo 或聯絡信箱，即可立即啟用免登入站內直傳回報；完整步驟請參閱 <code>README.md</code>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/portal.js"></script>
+</body>
+</html>

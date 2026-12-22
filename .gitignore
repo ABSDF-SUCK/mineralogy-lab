@@ -1,0 +1,9 @@
+# Local deploy zip & OS artifacts
+geoscience-mineralogy-lab-deploy.zip
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep local-only impeccable overrides & runtime caches out of git
+.impeccable/config.local.json
+.impeccable/hook.cache.json
